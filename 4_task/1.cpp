@@ -57,11 +57,7 @@ int main() {
     in1.close();
 
 
-    if (numbers1.size() < numbers2.size()) {
-        std::swap(numbers1, numbers2);
-        std::swap(numbers1_unique, numbers2_unique);
-    }
-
+    
     std::cout << "vector 1 size: " << numbers1.size() << "\n";
     std::cout << "vector 2 size: " << numbers2.size() << "\n";
 
@@ -138,10 +134,19 @@ int main() {
  
 
 
+    // явный сдвиг итераторов
+ 
+
 
     if (numbers1.size() >= 10 && numbers2.size() >= 10) {
-        int first10_sum1 = std::accumulate( numbers1.begin(), numbers1.begin() + 10, 0 );
-        int first10_sum2 = std::accumulate( numbers2.begin(), numbers2.begin() + 10, 0);
+        std::vector<int>::iterator it = numbers1.begin();
+        std::vector<int>::iterator it_10 = it;
+        std::advance(it_10, 10);
+        int first10_sum1 = std::accumulate( numbers1.begin(), it_10, 0 );
+        it = numbers2.begin();
+        it_10 = it;
+        std::advance(it_10, 10);
+        int first10_sum2 = std::accumulate( numbers2.begin(), it_10 + 10, 0);
 
         std::cout << "\nsum of first 10 elements, vector 1: " << first10_sum1 << '\n';
         std::cout << "sum of first 10 elements, vector 2: " << first10_sum2 << '\n';
@@ -176,8 +181,8 @@ int main() {
     std::cout << "\nduplicates algorithm \n";
 
     std::for_each( n2_more_than_2.begin(), n2_more_than_2.end(),
-        [&](const auto& n2_el) {
-            auto it = n1_more_than_3.find(n2_el.first);
+        [&](const std::pair<int,int>& n2_el) {
+            std::map<int, int>::iterator it = n1_more_than_3.find(n2_el.first);
 
             if (it != n1_more_than_3.end()) {
                 std::cout  << n2_el.first << ": n1 = " << it->second << ", n2 = " << n2_el.second << '\n';

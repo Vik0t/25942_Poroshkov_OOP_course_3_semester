@@ -1,0 +1,2 @@
+C:/Users/v.poroshkov/source/repos/Vik0t/OOP_course_3_semester/5_task/CMakeFiles/ALL_BUILD.dir
+C:/Users/v.poroshkov/source/repos/Vik0t/OOP_course_3_semester/5_task/CMakeFiles/ZERO_CHECK.dir
