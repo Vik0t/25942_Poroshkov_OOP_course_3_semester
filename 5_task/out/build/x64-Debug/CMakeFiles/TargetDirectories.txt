@@ -1,2 +1,0 @@
-C:/Users/v.poroshkov/source/repos/Vik0t/OOP_course_3_semester/5 task/out/build/x64-Debug/CMakeFiles/edit_cache.dir
-C:/Users/v.poroshkov/source/repos/Vik0t/OOP_course_3_semester/5 task/out/build/x64-Debug/CMakeFiles/rebuild_cache.dir

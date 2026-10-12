@@ -4,20 +4,29 @@ cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
 # project name and language
 project(hello-proj VERSION 0.1.0 LANGUAGES CXX)
 
-# установим значение переменной определяющей стандарт
+
+
 set(CMAKE_CXX_STANDARD 17)
-# установим обязательное соответствие стандарту
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# добавим статическую библиотеку
-add_library(add STATIC add.hpp add.cpp)
-add_library(modified_add STATIC modified_add.hpp modified_add.cpp)
-# определим конечную цель - исполняемый файл
 
 
-add_executable(test main.cpp)
+add_subdirectory(lib)
+add_executable(app main.cpp)
+
+target_link_libraries(app PRIVATE add modified_add)
 
 
-# свяжем библиотеку с целью
-target_link_libraries(test PUBLIC add)
-target_link_libraries(test PUBLIC modified_add)
+option(BUILD_TESTS "Build library tests" ON)
+if(BUILD_TESTS)
+    include(FetchContent)
+
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
+
+FetchContent_MakeAvailable(googletest)  
+enable_testing()
+add_subdirectory(tests)
+endif()
