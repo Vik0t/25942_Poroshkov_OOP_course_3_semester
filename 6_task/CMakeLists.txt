@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.20)
 project(temperature_tracker LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -14,17 +14,18 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+
+add_library(class STATIC class.hpp class.cpp)
 add_executable(app main.cpp)
-target_link_libraries(app PRIVATE GTest::gtest)
 
-option(ENABLE_SANITIZERS "Check memory access and undefined behavior" OFF)
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-    target_compile_options(app PRIVATE -Wall -Wextra -Wpedantic)
-    if(ENABLE_SANITIZERS)
-        target_compile_options(app PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(app PRIVATE -fsanitize=address,undefined)
-    endif()
-endif()
 
-enable_testing()
-add_test(NAME temperature_tracker_tests COMMAND app)
+include(GoogleTest)
+add_executable(unit_tests tests.cpp)
+
+target_link_libraries(unit_tests PRIVATE
+    add
+    modified_add
+    GTest::gtest_main
+)
+
+gtest_discover_tests(unit_tests)
