@@ -28,4 +28,11 @@ int main() {
 	t3.printTemperature();
 	t3.printLast10Temperatures();
 
+	std::cout << "Enter id and current temperature: ";
+	if (!(std::cin >> t3)) {
+		std::cerr << "Invalid input" << std::endl;
+		return 1;
+	}
+	std::cout << t3 << std::endl;
+
 }

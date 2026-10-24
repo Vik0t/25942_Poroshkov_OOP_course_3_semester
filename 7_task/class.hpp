@@ -10,7 +10,9 @@ class TemperatureTracker {
 	int id;
 	double current_temperature;
     static int objectCount;
-
+    static unsigned long long nextId;
+    const unsigned long long objectId;
+    static const std::string className;
 
     void normalizeTemperature();
 	double* last_10_temperatures;
@@ -22,7 +24,7 @@ public:
     std::string getFactoryId() const;
     double getCurrentTemperature() const;
     double getLastTemperature(int index) const;
-
+    unsigned long long getObjectId() const;
 
     TemperatureTracker();
     TemperatureTracker(const TemperatureTracker& t);
@@ -30,8 +32,11 @@ public:
     TemperatureTracker& operator= (const TemperatureTracker& t);
 
 
+    friend std::ostream& operator<<(std::ostream& os, const TemperatureTracker& t);
+    friend std::istream& operator>>(std::istream& is, TemperatureTracker& t);
 
 
+    std::string getClassName() const;
     void setCurrentTemperature(double t);
     void printLast10Temperatures() const;
     void printTemperature() const;

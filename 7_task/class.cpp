@@ -7,6 +7,8 @@
 #include "class.hpp"
 
 int TemperatureTracker::objectCount = 0;
+unsigned long long TemperatureTracker::nextId = 0;
+const std::string TemperatureTracker::className = "TemperatureTracker";
 
 void TemperatureTracker::normalizeTemperature() {
 	if (std::isnan(this->current_temperature)) {this->current_temperature=0;}
@@ -44,13 +46,14 @@ double TemperatureTracker::getLastTemperature(int index) const {
 }
 
 
-TemperatureTracker::TemperatureTracker() : factoryId("UNKNOWN"),  current_temperature(0),  last_10_temperatures(new double[10]{}) {
+TemperatureTracker::TemperatureTracker() : factoryId("UNKNOWN"),  current_temperature(0), objectId(nextId++), last_10_temperatures(new double[10]{}) {
 	id = 0;
 	objectCount++;
-	std::cout << "TemperatureTracker default constructor" << std::endl;
+	
+	std::cout << "TemperatureTracker default constructor | count =" << objectCount<< std::endl;
 }
 
-TemperatureTracker::TemperatureTracker(const TemperatureTracker& t) : factoryId(t.factoryId),  last_10_temperatures(new double[10]{}) {
+TemperatureTracker::TemperatureTracker(const TemperatureTracker& t) : factoryId(t.factoryId), objectId(nextId++), last_10_temperatures(new double[10]{}) {
 	this->id = t.id;
 	this->current_temperature = t.current_temperature;
 	for (int i = 0; i < 10; ++i) {
@@ -58,17 +61,17 @@ TemperatureTracker::TemperatureTracker(const TemperatureTracker& t) : factoryId(
 	}
 	normalizeTemperature();
 	objectCount++;
-	std::cout << "TemperatureTracker copy constructor" << std::endl;
+	std::cout << "TemperatureTracker copy constructor | count =" << objectCount<< std::endl;
 }
 
 TemperatureTracker::TemperatureTracker(const std::string& factoryId, int id, double current_temperature, const double (&history)[10]) :
-		factoryId(factoryId.empty() ? "UNKNOWN" : factoryId), id(id), current_temperature(current_temperature), last_10_temperatures(new double[10]{}) {
+		factoryId(factoryId.empty() ? "UNKNOWN" : factoryId), id(id), current_temperature(current_temperature), objectId(nextId++), last_10_temperatures(new double[10]{}) {
 		for (int i = 0; i < 10; ++i) {
 			last_10_temperatures[i] = history[i];
 		}
 		normalizeTemperature();
 		objectCount++;
-		std::cout << "TemperatureTracker initialization constructor" << std::endl;
+		std::cout << "TemperatureTracker initialization constructor | count =" << objectCount<< std::endl;
 	}
 
 TemperatureTracker& TemperatureTracker::operator= (const TemperatureTracker& t){
@@ -78,7 +81,7 @@ TemperatureTracker& TemperatureTracker::operator= (const TemperatureTracker& t){
         this->last_10_temperatures[i] = t.last_10_temperatures[i];
     }
     normalizeTemperature();
-	std::cout << "TemperatureTracker assignment operator" << std::endl;
+	std::cout << "TemperatureTracker assignment operator | count =" << objectCount<< std::endl;
     return *this; // !!!
 }
 
@@ -105,9 +108,39 @@ void TemperatureTracker::printTemperature() const {
 TemperatureTracker::~TemperatureTracker() {
 	delete[] last_10_temperatures;
 	objectCount--;
+	std::cout << "TemperatureTracker destructor | count =" << objectCount << std::endl;
 }
 
 int TemperatureTracker::getObjectCount() {
 	return objectCount;
 }
 	
+unsigned long long TemperatureTracker::getObjectId() const {
+	return objectId;
+}
+
+std::string TemperatureTracker::getClassName() const {
+	return className;
+}
+
+std::ostream& operator<<(std::ostream& os, const TemperatureTracker& t) {
+	os << t.className
+   	   << " | objectId=" << t.objectId
+	   << " | count=" << TemperatureTracker::objectCount
+	   << " | temperature=" << t.current_temperature;
+	return os;
+}
+
+std::istream& operator>>(std::istream& is, TemperatureTracker& t) {
+	int newId;
+	double newTemperature;
+
+	if (!(is >> newId >> newTemperature)) {
+    	return is;
+	}
+
+	t.setCurrentTemperature(newTemperature);
+	t.setId(newId);
+	
+	return is;
+}

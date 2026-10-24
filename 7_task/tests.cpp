@@ -13,8 +13,9 @@ TEST(TemperatureTrackerTest, Constructors) {
     const TemperatureTracker sensor("SN-123", 7, 25.5, history);
 
     EXPECT_EQ(testing::internal::GetCapturedStdout(),
-              "TemperatureTracker default constructor\n"
-              "TemperatureTracker initialization constructor\n");
+              "TemperatureTracker default constructor | count =1\n"
+              "TemperatureTracker initialization constructor | count =2\n");
+    EXPECT_EQ(TemperatureTracker::getObjectCount(), 2);
     EXPECT_EQ(defaults.getFactoryId(), "UNKNOWN");
     EXPECT_EQ(defaults.getId(), 0);
     EXPECT_DOUBLE_EQ(defaults.getCurrentTemperature(), 0.0);
@@ -27,6 +28,15 @@ TEST(TemperatureTrackerTest, Constructors) {
     }
     history[0] = 777;
     EXPECT_DOUBLE_EQ(sensor.getLastTemperature(0), 10.0);
+
+    testing::internal::CaptureStdout();
+    {
+        TemperatureTracker temporary;
+    }
+    EXPECT_EQ(testing::internal::GetCapturedStdout(),
+              "TemperatureTracker default constructor | count =3\n"
+              "TemperatureTracker destructor | count =2\n");
+    EXPECT_EQ(TemperatureTracker::getObjectCount(), 2);
 }
 
 TEST(TemperatureTrackerTest, Normalization) {
@@ -71,7 +81,7 @@ TEST(TemperatureTrackerTest, CopyConstructor) {
         testing::internal::CaptureStdout();
         copy = new TemperatureTracker(original);
 
-        EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker copy constructor\n");
+        EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker copy constructor | count =2\n");
         EXPECT_EQ(copy->getFactoryId(), "SOURCE");
         EXPECT_EQ(copy->getId(), 7);
         EXPECT_DOUBLE_EQ(copy->getCurrentTemperature(), 25.5);
@@ -104,7 +114,7 @@ TEST(TemperatureTrackerTest, Assignment) {
         testing::internal::CaptureStdout();
         TemperatureTracker& result = (target = source);
 
-        EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker assignment operator\n");
+        EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker assignment operator | count =2\n");
         EXPECT_EQ(&result, &target);
         EXPECT_EQ(target.getFactoryId(), "TARGET");
         EXPECT_EQ(target.getId(), 7);
