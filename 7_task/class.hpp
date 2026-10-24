@@ -1,0 +1,41 @@
+#pragma once
+#include <iostream>
+#include <string>
+#include <stdexcept>
+#include <cmath>
+#include <limits>
+
+class TemperatureTracker {
+	const std::string factoryId;
+	int id;
+	double current_temperature;
+    static int objectCount;
+
+
+    void normalizeTemperature();
+	double* last_10_temperatures;
+
+public:
+    int getId() const;
+    void setId(int newId);
+
+    std::string getFactoryId() const;
+    double getCurrentTemperature() const;
+    double getLastTemperature(int index) const;
+
+
+    TemperatureTracker();
+    TemperatureTracker(const TemperatureTracker& t);
+    TemperatureTracker(const std::string& factoryId, int id, double current_temperature, const double(&history)[10]);
+    TemperatureTracker& operator= (const TemperatureTracker& t);
+
+
+
+
+    void setCurrentTemperature(double t);
+    void printLast10Temperatures() const;
+    void printTemperature() const;
+    static int getObjectCount();
+
+    ~TemperatureTracker();
+};

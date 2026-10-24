@@ -14,10 +14,19 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+
+add_library(class STATIC class.hpp class.cpp)
 add_executable(app main.cpp)
-target_link_libraries(app PRIVATE GTest::gtest)
+target_include_directories(class PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(app PRIVATE class)
 
+include(GoogleTest)
+add_executable(unit_tests tests.cpp)
 
+target_link_libraries(unit_tests PRIVATE
+    class
+    GTest::gtest_main
+)
 
 enable_testing()
-add_test(NAME temperature_tracker_tests COMMAND app)
+gtest_discover_tests(unit_tests)

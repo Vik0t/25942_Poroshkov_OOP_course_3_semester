@@ -4,130 +4,7 @@
 #include <cmath>
 #include <limits>
 #include <gtest/gtest.h>
-
-class TemperatureTracker {
-	const std::string factoryId;
-	int id;
-	double current_temperature;
-
-
-	void normalizeTemperature() {
-		if (std::isnan(this->current_temperature)) {this->current_temperature=0;}
-		if (this->current_temperature > 1000) {this->current_temperature=1000;}
-		if (this->current_temperature < -273) {this->current_temperature=-273;}
-
-
-		for(int i = 0; i < 10; ++i) {
-			if (std::isnan(last_10_temperatures[i])) {last_10_temperatures[i]=0;}
-			if (last_10_temperatures[i] > 1000) {last_10_temperatures[i]=1000;}
-			if (last_10_temperatures[i] < -273) {last_10_temperatures[i]=-273;}
-		}
-	}
-	double* last_10_temperatures;
-
-public:
-
-	int getId() const {
-		return id;
-	}
-
-	void setId(int newId) {
-		id = newId;
-	}
-
-	std::string getFactoryId() const {
-		return factoryId;
-	}
-
-	double getCurrentTemperature() const {
-		return current_temperature;
-	}
-
-
-	double getLastTemperature(int index) const {
-		if (index < 0 || index >= 10) {
-			throw std::out_of_range("Index must be between 0 and 9");
-		}
-		return last_10_temperatures[index];
-	}
-
-
-
-    TemperatureTracker::TemperatureTracker(TemperatureTracker&& t) {
-        
-        this->id = ++id;
-        this->current_temperature = t.current_temperature;
-        for (int i = 0; i < 10; ++i) {
-            this->last_10_temperatures[i] = t.last_10_temperatures[i];
-        }
-        normalizeTemperature();
-        std::cout << "move from id: " << a.personal_id << " to id: " << this->personal_id << std::endl;
-    }
-
-
-
-
-	TemperatureTracker() : factoryId("UNKNOWN"), id(0), current_temperature(0),  last_10_temperatures(new double[10]{}) {
-		std::cout << "TemperatureTracker default constructor" << std::endl;
-	}
-
-	TemperatureTracker(const TemperatureTracker& t) : factoryId(t.factoryId),  last_10_temperatures(new double[10]{}) {
-
-		this->id = t.id;
-		this->current_temperature = t.current_temperature;
-		for (int i = 0; i < 10; ++i) {
-			this->last_10_temperatures[i] = t.last_10_temperatures[i];
-		}
-		normalizeTemperature();
-		std::cout << "TemperatureTracker copy constructor" << std::endl;
-	}
-
-	TemperatureTracker(const std::string& factoryId, int id, double current_temperature, const double (&history)[10]) :
-		factoryId(factoryId.empty() ? "UNKNOWN" : factoryId), id(id), current_temperature(current_temperature), last_10_temperatures(new double[10]{}) {
-		for (int i = 0; i < 10; ++i) {
-			last_10_temperatures[i] = history[i];
-		}
-		normalizeTemperature();
-		std::cout << "TemperatureTracker initialization constructor" << std::endl;
-	}
-
-	TemperatureTracker& operator= (const TemperatureTracker& t){
-        this->id = t.id;
-        this->current_temperature = t.current_temperature;
-        for (int i = 0; i < 10; ++i) {
-            this->last_10_temperatures[i] = t.last_10_temperatures[i];
-        }
-        normalizeTemperature();
-		std::cout << "TemperatureTracker assignment operator" << std::endl;
-        return *this; // !!!
-
-    }
-
-	void printBook() {
-		std::cout << "Current temperature: " << current_temperature << std::endl;
-	}
-
-	void setCurrentTemperature(double t) {
-		for (int i = 0; i < 9; ++i) {
-			last_10_temperatures[i] = last_10_temperatures[i + 1];
-		}
-		last_10_temperatures[9] = current_temperature;
-		this->current_temperature = t;
-		normalizeTemperature();
-	}
-
-	void printLast10Temperatures() {
-		for (int i = 0; i < 10; ++i) {
-			std::cout << last_10_temperatures[i] << std::endl;
-		}
-	}
-
-	~TemperatureTracker() {
-		delete[] last_10_temperatures;
-	}
-
-};
-
+#include <class.hpp>
 
 TEST(TemperatureTrackerTest, Constructors) {
     double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
@@ -289,40 +166,12 @@ TEST(TemperatureTrackerTest, PrintFunctions) {
     const double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     TemperatureTracker sensor("SN-123", 1, 25.5, history);
     testing::internal::CaptureStdout();
-    sensor.printBook();
+    sensor.printTemperature();
     sensor.printLast10Temperatures();
+   
 
     EXPECT_EQ(testing::internal::GetCapturedStdout(),
               "Current temperature: 25.5\n"
               "10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n");
 }
 
-
-
-
-int main(int argc, char** argv) {
-	::testing::InitGoogleTest(&argc, argv);
-	const double history1[10] = {20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
-	TemperatureTracker t1("FACTORY1", 1, 25, history1);
-
-	t1.printBook();
-	t1.setCurrentTemperature(30);
-	t1.printBook();
-	t1.printLast10Temperatures();
-
-	TemperatureTracker t2 = t1;
-	t2.printBook();
-	t2.setCurrentTemperature(35);
-	t2.printBook();
-	t2.printLast10Temperatures();
-
-	const double history3[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
-	TemperatureTracker t3("FACTORY3", 2, 15, history3);
-	t3 = t1;
-	t3.printBook();
-	t3.setCurrentTemperature(40);
-	t3.printBook();
-	t3.printLast10Temperatures();
-
-	return RUN_ALL_TESTS();
-}

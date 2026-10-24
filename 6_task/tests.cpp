@@ -166,8 +166,9 @@ TEST(TemperatureTrackerTest, PrintFunctions) {
     const double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     TemperatureTracker sensor("SN-123", 1, 25.5, history);
     testing::internal::CaptureStdout();
-    sensor.printBook();
+    sensor.printTemperature();
     sensor.printLast10Temperatures();
+   
 
     EXPECT_EQ(testing::internal::GetCapturedStdout(),
               "Current temperature: 25.5\n"
