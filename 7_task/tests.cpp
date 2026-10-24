@@ -9,13 +9,13 @@
 TEST(TemperatureTrackerTest, Constructors) {
     double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     testing::internal::CaptureStdout();
-    const TemperatureTracker defaults;
-    const TemperatureTracker sensor("SN-123", 7, 25.5, history);
+    const TemperatureTracker<double> defaults;
+    const TemperatureTracker<double> sensor("SN-123", 7, 25.5, history);
 
     EXPECT_EQ(testing::internal::GetCapturedStdout(),
               "TemperatureTracker default constructor | count =1\n"
               "TemperatureTracker initialization constructor | count =2\n");
-    EXPECT_EQ(TemperatureTracker::getObjectCount(), 2);
+    EXPECT_EQ(TemperatureTracker<double>::getObjectCount(), 2);
     EXPECT_EQ(defaults.getFactoryId(), "UNKNOWN");
     EXPECT_EQ(defaults.getId(), 0);
     EXPECT_DOUBLE_EQ(defaults.getCurrentTemperature(), 0.0);
@@ -31,55 +31,52 @@ TEST(TemperatureTrackerTest, Constructors) {
 
     testing::internal::CaptureStdout();
     {
-        TemperatureTracker temporary;
+        TemperatureTracker<double> temporary;
     }
     EXPECT_EQ(testing::internal::GetCapturedStdout(),
               "TemperatureTracker default constructor | count =3\n"
               "TemperatureTracker destructor | count =2\n");
-    EXPECT_EQ(TemperatureTracker::getObjectCount(), 2);
+    EXPECT_EQ(TemperatureTracker<double>::getObjectCount(), 2);
 }
 
 TEST(TemperatureTrackerTest, Normalization) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const double infinity = std::numeric_limits<double>::infinity();
-    const double history[10] = {-500, -273, 0, 25.5, 1000, 2000, nan, -infinity, infinity, 15};
-    const double expected[10] = {-273, -273, 0, 25.5, 1000, 1000, 0, -273, 1000, 15};
-    TemperatureTracker cold("", 1, -500, history);
-    const TemperatureTracker hot("HOT", 2, 2000, history);
+    double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
+    TemperatureTracker<double> sensor("", 1, 25.5, history);
+    EXPECT_EQ(sensor.getFactoryId(), "UNKNOWN");
+    const int count = TemperatureTracker<double>::getObjectCount();
 
-    EXPECT_EQ(cold.getFactoryId(), "UNKNOWN");
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), -273.0);
-    EXPECT_DOUBLE_EQ(hot.getCurrentTemperature(), 1000.0);
-    for (int i = 0; i < 10; ++i) {
-        EXPECT_DOUBLE_EQ(cold.getLastTemperature(i), expected[i]);
-        EXPECT_DOUBLE_EQ(hot.getLastTemperature(i), expected[i]);
+    for (double invalid : {-500.0, 2000.0, nan, -infinity, infinity}) {
+        EXPECT_THROW(sensor.setCurrentTemperature(invalid), std::invalid_argument);
+        EXPECT_DOUBLE_EQ(sensor.getCurrentTemperature(), 25.5);
+        for (int i = 0; i < 10; ++i) {
+            EXPECT_DOUBLE_EQ(sensor.getLastTemperature(i), history[i]);
+        }
+
+        EXPECT_THROW((TemperatureTracker<double>("BAD", 2, invalid, history)),
+                     std::invalid_argument);
+        history[5] = invalid;
+        EXPECT_THROW((TemperatureTracker<double>("BAD", 2, 25.5, history)),
+                     std::invalid_argument);
+        history[5] = 15;
+        EXPECT_EQ(TemperatureTracker<double>::getObjectCount(), count);
     }
-    cold.setCurrentTemperature(2000);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), 1000.0);
-    EXPECT_DOUBLE_EQ(cold.getLastTemperature(9), -273.0);
-    cold.setCurrentTemperature(-500);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), -273.0);
-    EXPECT_DOUBLE_EQ(cold.getLastTemperature(9), 1000.0);
-    cold.setCurrentTemperature(nan);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), 0.0);
-    EXPECT_DOUBLE_EQ(cold.getLastTemperature(9), -273.0);
-    cold.setCurrentTemperature(infinity);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), 1000.0);
-    cold.setCurrentTemperature(-infinity);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), -273.0);
-    cold.setCurrentTemperature(-273);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), -273.0);
-    cold.setCurrentTemperature(1000);
-    EXPECT_DOUBLE_EQ(cold.getCurrentTemperature(), 1000.0);
+
+    sensor.setCurrentTemperature(-273);
+    EXPECT_DOUBLE_EQ(sensor.getCurrentTemperature(), -273.0);
+    sensor.setCurrentTemperature(1000);
+    EXPECT_DOUBLE_EQ(sensor.getCurrentTemperature(), 1000.0);
+    EXPECT_DOUBLE_EQ(sensor.getLastTemperature(9), -273.0);
 }
 
 TEST(TemperatureTrackerTest, CopyConstructor) {
     const double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
-    TemperatureTracker* copy = nullptr;
+    TemperatureTracker<double>* copy = nullptr;
     {
-        TemperatureTracker original("SOURCE", 7, 25.5, history);
+        TemperatureTracker<double> original("SOURCE", 7, 25.5, history);
         testing::internal::CaptureStdout();
-        copy = new TemperatureTracker(original);
+        copy = new TemperatureTracker<double>(original);
 
         EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker copy constructor | count =2\n");
         EXPECT_EQ(copy->getFactoryId(), "SOURCE");
@@ -108,11 +105,11 @@ TEST(TemperatureTrackerTest, CopyConstructor) {
 TEST(TemperatureTrackerTest, Assignment) {
     const double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     const double emptyHistory[10]{};
-    TemperatureTracker target("TARGET", 2, 15, emptyHistory);
+    TemperatureTracker<double> target("TARGET", 2, 15, emptyHistory);
     {
-        TemperatureTracker source("SOURCE", 7, 25.5, history);
+        TemperatureTracker<double> source("SOURCE", 7, 25.5, history);
         testing::internal::CaptureStdout();
-        TemperatureTracker& result = (target = source);
+        TemperatureTracker<double>& result = (target = source);
 
         EXPECT_EQ(testing::internal::GetCapturedStdout(), "TemperatureTracker assignment operator | count =2\n");
         EXPECT_EQ(&result, &target);
@@ -129,7 +126,7 @@ TEST(TemperatureTrackerTest, Assignment) {
         EXPECT_DOUBLE_EQ(target.getLastTemperature(9), 25.5);
     }
     target.setCurrentTemperature(35.5);
-    const TemperatureTracker& sameObject = target;
+    const TemperatureTracker<double>& sameObject = target;
     EXPECT_EQ(&(target = sameObject), &target);
     EXPECT_EQ(target.getFactoryId(), "TARGET");
     EXPECT_EQ(target.getId(), 7);
@@ -142,7 +139,7 @@ TEST(TemperatureTrackerTest, Assignment) {
 }
 
 TEST(TemperatureTrackerTest, SettersAndHistory) {
-    TemperatureTracker sensor;
+    TemperatureTracker<double> sensor;
     sensor.setId(42);
     EXPECT_EQ(sensor.getId(), 42);
     EXPECT_EQ(sensor.getFactoryId(), "UNKNOWN");
@@ -167,14 +164,14 @@ TEST(TemperatureTrackerTest, SettersAndHistory) {
 }
 
 TEST(TemperatureTrackerTest, InvalidHistoryIndex) {
-    const TemperatureTracker sensor;
+    const TemperatureTracker<double> sensor;
     EXPECT_THROW(sensor.getLastTemperature(-1), std::out_of_range);
     EXPECT_THROW(sensor.getLastTemperature(10), std::out_of_range);
 }
 
 TEST(TemperatureTrackerTest, PrintFunctions) {
     const double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
-    TemperatureTracker sensor("SN-123", 1, 25.5, history);
+    TemperatureTracker<double> sensor("SN-123", 1, 25.5, history);
     testing::internal::CaptureStdout();
     sensor.printTemperature();
     sensor.printLast10Temperatures();
