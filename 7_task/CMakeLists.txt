@@ -20,6 +20,9 @@ add_executable(app main.cpp)
 target_include_directories(class PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(app PRIVATE class)
 
+add_executable(containers_demo main2.cpp)
+target_link_libraries(containers_demo PRIVATE class)
+
 include(GoogleTest)
 add_executable(unit_tests tests.cpp)
 

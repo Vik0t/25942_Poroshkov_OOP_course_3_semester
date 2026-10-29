@@ -39,6 +39,7 @@ public:
     template<typename U>
     friend std::istream& operator>>(std::istream& is, TemperatureTracker<U>& t);
 
+	bool operator<(const TemperatureTracker& other) const;
 
     std::string getClassName() const;
     void setCurrentTemperature(T t);
@@ -215,4 +216,12 @@ std::istream& operator>>(std::istream& is, TemperatureTracker<T>& t) {
 	t.setId(newId);
 	
 	return is;
+}
+
+
+template<typename T>
+bool TemperatureTracker<T>::operator<(
+    const TemperatureTracker<T>& other
+) const {
+    return id < other.id;
 }
