@@ -47,11 +47,13 @@ double TemperatureTracker::getLastTemperature(int index) const {
 TemperatureTracker::TemperatureTracker() : factoryId("UNKNOWN"),  current_temperature(0),  last_10_temperatures(new double[10]{}) {
 	id = 0;
 	objectCount++;
+	created = true;
 	std::cout << "TemperatureTracker default constructor | count =" << objectCount<< std::endl;
 }
 
 TemperatureTracker::TemperatureTracker(const TemperatureTracker& t) : factoryId(t.factoryId),  last_10_temperatures(new double[10]{}) {
 	this->id = t.id;
+	created = true;
 	this->current_temperature = t.current_temperature;
 	for (int i = 0; i < 10; ++i) {
 		this->last_10_temperatures[i] = t.last_10_temperatures[i];
@@ -104,6 +106,7 @@ void TemperatureTracker::printTemperature() const {
 
 TemperatureTracker::~TemperatureTracker() {
 	delete[] last_10_temperatures;
+	last_10_temperatures = nullptr;
 	objectCount--;
 }
 

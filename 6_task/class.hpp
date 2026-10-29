@@ -6,6 +6,7 @@
 #include <limits>
 
 class TemperatureTracker {
+    bool created;
 	const std::string factoryId;
 	int id;
 	double current_temperature;
