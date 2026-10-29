@@ -8,7 +8,6 @@
 #include <set>
 #include "class.hpp"
 
-using Sensor = TemperatureTracker<double>;
 const double history[10] = {
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 };
@@ -17,7 +16,7 @@ int main() {
     {
         std::cout << "\n--- VECTOR ---\n";
 
-        std::vector<Sensor> sensors;
+        std::vector<TemperatureTracker<double>> sensors;
         sensors.reserve(4);
 
         for (int i = 0; i < 4; ++i) {
@@ -29,17 +28,17 @@ int main() {
             );
 
             std::cout << "size=" << sensors.size()
-                      << " | count=" << Sensor::getObjectCount()
+                      << " | count=" << TemperatureTracker<double>::getObjectCount()
                       << '\n';
         }
     }
     std::cout << "After container: count="
-              << Sensor::getObjectCount() << '\n';
+              << TemperatureTracker<double>::getObjectCount() << '\n';
 
     {
         std::cout << "\n--- LIST ---\n";
 
-        std::list<Sensor> sensors;
+        std::list<TemperatureTracker<double>> sensors;
 
         for (int i = 0; i < 4; ++i) {
             sensors.emplace_back(
@@ -51,16 +50,16 @@ int main() {
         }
 
         std::cout << "size=" << sensors.size()
-                  << " | count=" << Sensor::getObjectCount()
+                  << " | count=" << TemperatureTracker<double>::getObjectCount()
                   << '\n';
     }
     std::cout << "After container: count="
-              << Sensor::getObjectCount() << '\n';
+              << TemperatureTracker<double>::getObjectCount() << '\n';
 
     {
         std::cout << "\n--- SET ---\n";
 
-        std::set<Sensor> sensors;
+        std::set<TemperatureTracker<double>> sensors;
 
         for (int i = 0; i < 4; ++i) {
             sensors.emplace(
@@ -76,10 +75,10 @@ int main() {
         }
 
         std::cout << "size=" << sensors.size()
-                  << " | count=" << Sensor::getObjectCount()
+                  << " | count=" << TemperatureTracker<double>::getObjectCount()
                   << '\n';
     }
     std::cout << "After container: count="
-              << Sensor::getObjectCount() << '\n';
+              << TemperatureTracker<double>::getObjectCount() << '\n';
 
 }
