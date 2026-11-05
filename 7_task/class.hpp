@@ -41,7 +41,7 @@ public:
 
 	bool operator<(const TemperatureTracker& other) const;
 
-    std::string getClassName() const;
+    static std::string getClassName();
     void setCurrentTemperature(T t);
     void printLast10Temperatures() const;
     void printTemperature() const;
@@ -189,7 +189,7 @@ unsigned long long TemperatureTracker<T>::getObjectId() const {
 }
 
 template<typename T>
-std::string TemperatureTracker<T>::getClassName() const {
+std::string TemperatureTracker<T>::getClassName() {
 	return className;
 }
 
