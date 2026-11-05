@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <limits>
-
+#include <utility>
 #include "class.hpp"
 
 int TemperatureTracker::objectCount = 0;
@@ -40,6 +40,9 @@ double TemperatureTracker::getLastTemperature(int index) const {
 	if (index < 0 || index >= 10) {
 		throw std::out_of_range("Index must be between 0 and 9");
 	}
+	if (last_10_temperatures == nullptr) {
+    throw std::logic_error("Temperature history is empty");
+	}
 	return last_10_temperatures[index];
 }
 
@@ -53,24 +56,28 @@ TemperatureTracker::TemperatureTracker() : factoryId("UNKNOWN"),  current_temper
 TemperatureTracker::TemperatureTracker(const TemperatureTracker& t) : factoryId(t.factoryId),  last_10_temperatures(new double[10]{}) {
 	this->id = t.id;
 	this->current_temperature = t.current_temperature;
-	for (int i = 0; i < 10; ++i) {
-		this->last_10_temperatures[i] = t.last_10_temperatures[i];
+	
+	if (t.last_10_temperatures != nullptr) {
+		for (int i = 0; i < 10; ++i) {
+			this->last_10_temperatures[i] = t.last_10_temperatures[i];
+		}
 	}
+	
 	normalizeTemperature();
 	objectCount++;
 	std::cout << "TemperatureTracker copy constructor | count =" << objectCount<< std::endl;
 }
 
-TemperatureTracker::TemperatureTracker(TemperatureTracker&& t) {
-	this->id = ++id;
-	this->current_temperature = t.current_temperature;
-	for (int i = 0; i < 10; ++i) {
-		this->last_10_temperatures[i] = t.last_10_temperatures[i];
-	}
-	normalizeTemperature();
-	objectCount++;
-	std::cout << "move from id: " << t.id << " to id: " << this->id << std::endl;
-
+TemperatureTracker::TemperatureTracker(TemperatureTracker&& t) : factoryId(t.factoryId),
+      id(t.id),
+      current_temperature(t.current_temperature),
+      last_10_temperatures(t.last_10_temperatures) {
+		objectCount++;
+	
+		t.current_temperature = 0;
+		t.id = 0;
+		t.last_10_temperatures = nullptr;
+		std::cout << "TemperatureTracker move constructor | count =" << objectCount<< std::endl;
 }
 
 TemperatureTracker::TemperatureTracker(const std::string& factoryId, int id, double current_temperature, const double (&history)[10]) :
@@ -86,32 +93,41 @@ TemperatureTracker::TemperatureTracker(const std::string& factoryId, int id, dou
 TemperatureTracker& TemperatureTracker::operator= (const TemperatureTracker& t){
     this->id = t.id;
     this->current_temperature = t.current_temperature;
+	if (this->last_10_temperatures == nullptr) {
+		this->last_10_temperatures = new double[10]{};
+	}
+
     for (int i = 0; i < 10; ++i) {
-        this->last_10_temperatures[i] = t.last_10_temperatures[i];
+        last_10_temperatures[i] = t.last_10_temperatures != nullptr ? t.last_10_temperatures[i] : 0.0;
     }
+
     normalizeTemperature();
 	std::cout << "TemperatureTracker assignment operator | count =" << objectCount<< std::endl;
     return *this; // !!!
 }
 
-TemperatureTracker& TemperatureTracker::operator= (const TemperatureTracker&& t) {
-	this->id = t.id;
-	this->current_temperature = t.current_temperature;
-	for (int i = 0; i < 10; ++i) {
-		this->last_10_temperatures[i] = t.last_10_temperatures[i];
+TemperatureTracker& TemperatureTracker::operator= (TemperatureTracker&& t) {
+	if (this == &t) {
+    	return *this;
 	}
-	normalizeTemperature();
-	std::cout << "TemperatureTracker assignment operator | count =" << objectCount << std::endl;
-
+	id = t.id;
+	current_temperature = t.current_temperature;
 	t.current_temperature = 0;
-	t.factoryId = "";
-	delete[] t.last_10_temperatures;
+	t.id = 0;
 
+	delete[] last_10_temperatures;
+
+	last_10_temperatures = t.last_10_temperatures;
+	t.last_10_temperatures = nullptr;
+	std::cout << "TemperatureTracker move assignment operator | count =" << objectCount << std::endl;
 	return *this; // !!!
 }
 
 
 void TemperatureTracker::setCurrentTemperature(double t) {
+	if (last_10_temperatures == nullptr) {
+    	last_10_temperatures = new double[10]{};
+	}
 	for (int i = 0; i < 9; ++i) {
 		last_10_temperatures[i] = last_10_temperatures[i + 1];
 	}
@@ -121,6 +137,10 @@ void TemperatureTracker::setCurrentTemperature(double t) {
 }
 
 void TemperatureTracker::printLast10Temperatures() const {
+	if (last_10_temperatures == nullptr) {
+    std::cout << "Temperature history is empty\n";
+    return;
+	}
 	for (int i = 0; i < 10; ++i) {
 		std::cout << last_10_temperatures[i] << std::endl;
 	}

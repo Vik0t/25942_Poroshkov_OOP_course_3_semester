@@ -7,7 +7,6 @@
 
 template<typename T>
 class TemperatureTracker {
-	bool created;
 	const std::string factoryId;
 	int id;
 	T current_temperature;

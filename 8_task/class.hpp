@@ -28,6 +28,7 @@ public:
     TemperatureTracker(const TemperatureTracker& t);
     TemperatureTracker(const std::string& factoryId, int id, double current_temperature, const double(&history)[10]);
     TemperatureTracker& operator= (const TemperatureTracker& t);
+    TemperatureTracker& operator=(TemperatureTracker&& other);
     TemperatureTracker(TemperatureTracker&& t);
 
 

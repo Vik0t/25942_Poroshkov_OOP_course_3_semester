@@ -6,6 +6,60 @@
 #include <gtest/gtest.h>
 #include <class.hpp>
 
+class TemperatureTrackerFixture : public ::testing::Test {
+protected:
+    double history[10] = {
+        10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+    };
+
+    TemperatureTracker source{
+        "FACTORY1", 1, 25, history
+    };
+};
+
+
+TEST_F(TemperatureTrackerFixture, MoveAssignment) {
+    TemperatureTracker destination;
+
+    const int countBefore = TemperatureTracker::getObjectCount();
+    const int sourceId = source.getId();
+    const double sourceTemperature = source.getCurrentTemperature();
+    const std::string destinationFactoryId = destination.getFactoryId();
+
+    TemperatureTracker& result = (destination = std::move(source));
+
+    EXPECT_EQ(&result, &destination);
+    EXPECT_EQ(TemperatureTracker::getObjectCount(), countBefore);
+
+    EXPECT_EQ(destination.getId(), sourceId);
+    EXPECT_DOUBLE_EQ(
+        destination.getCurrentTemperature(),
+        sourceTemperature
+    );
+
+    for (int i = 0; i < 10; ++i) {
+        EXPECT_DOUBLE_EQ(
+            destination.getLastTemperature(i),
+            history[i]
+        );
+    }
+
+    EXPECT_EQ(destination.getFactoryId(), destinationFactoryId);
+
+    EXPECT_EQ(source.getId(), 0);
+    EXPECT_DOUBLE_EQ(source.getCurrentTemperature(), 0);
+
+    EXPECT_THROW(
+        source.getLastTemperature(0),
+        std::logic_error
+    );
+}
+
+TEST_F(TemperatureTrackerFixture, MoveConstructor) {
+    TemperatureTracker destination(std::move(source));
+
+    EXPECT_DOUBLE_EQ(destination.getCurrentTemperature(), 25);
+}
 TEST(TemperatureTrackerTest, Constructors) {
     double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
     testing::internal::CaptureStdout();
