@@ -20,7 +20,7 @@ T1 generate_random(T1 min_val, T1 max_val) {
 
 int main() {
     const size_t m = 10;
-    const double n = 100;
+    const double n = 200;
 
     std::array<double, m> arr;
     std::vector<double> vec(m);
@@ -30,8 +30,8 @@ int main() {
 
     std::vector<int> arr_int;
     std::array<int, m> vec_int;
-    std::list<int> lst_int;
-    std::deque<int> deq_int;
+    std::deque<int> lst_int;
+    std::list<int> deq_int;
 
 
     for (size_t i = 0; i < m; ++i) {
@@ -47,24 +47,24 @@ int main() {
 
     for (size_t i = 0; i < m; ++i) {
         arr_int.push_back(
-            modified_add<int>(arr[i], random_arg)
+            modified::add<int>(arr[i], random_arg)
         );
 
         vec_int[i] =
-            modified_add<int>(vec[i], random_arg);
+            modified::add<int>(vec[i], random_arg);
     }
 
 
     for (std::list<double>::iterator it = lst.begin(); it != lst.end(); ++it) {
         lst_int.push_back(
-            modified_add<int>(*it, random_arg)
+            modified::add<int>(*it, random_arg)
         );
     }
 
 
     for (const double& value : deq) {
         deq_int.push_back(
-            modified_add<int>(value, random_arg)
+            modified::add<int>(value, random_arg)
         );
     }
 
@@ -77,9 +77,11 @@ int main() {
     );
 
 
-    std::list<double>::iterator lst_it = lst.begin();
-    std::list<int>::iterator lst_int_it = lst_int.begin();
-    std::deque<int>::iterator deq_int_it = deq_int.begin();
+    words.push_back("| --- | --- | --- | --- | --- | --- | --- | --- |");
+
+    std::list<double>::const_iterator lst_it = lst.begin();
+    std::deque<int>::const_iterator lst_int_it = lst_int.begin();
+    std::list<int>::const_iterator deq_int_it = deq_int.begin();
 
 
     for (size_t i = 0; i < m; ++i) {
@@ -110,7 +112,7 @@ int main() {
         return 1;
     }
 
-    for (const std::string line : words) {
+    for (const std::string& line : words) {
         output_file << line << '\n';
     }
 
