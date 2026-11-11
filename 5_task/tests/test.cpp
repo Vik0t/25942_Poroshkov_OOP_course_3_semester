@@ -19,7 +19,7 @@ TEST(ModifiedAddTest, ResultWithinBounds) {
 
 TEST(ModifiedAddTest, LargeIntegerBounds) {
     for (int i = 0; i < 32; ++i) {
-        const auto result = modified::add(3'000'000'000LL, 2'000'000'000LL);
+        const long long result = modified::add(3'000'000'000LL, 2'000'000'000LL);
         EXPECT_GE(result, 5'000'000'000LL);
         EXPECT_LE(result, 10'000'000'000LL);
     }
@@ -37,14 +37,4 @@ TEST(ModifiedAddTest, RejectsInvalidBounds) {
     EXPECT_THROW(modified::add(0, 0), std::invalid_argument);
     EXPECT_THROW(modified::add(-2, 1), std::invalid_argument);
     EXPECT_THROW(modified::add(0.25, 0.25), std::invalid_argument);
-}
-
-TEST(DemoTest, ExpectContinues) {
-    EXPECT_EQ(1, 2);
-    EXPECT_EQ(3, 4);
-}
-
-TEST(DemoTest, AssertStops) {
-    ASSERT_EQ(1, 2);
-    EXPECT_EQ(3, 4);
 }
