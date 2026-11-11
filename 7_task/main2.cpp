@@ -70,7 +70,7 @@ int main() {
             );
         }
 
-        for (const auto& sensor : sensors) {
+        for (const TemperatureTracker<double>& sensor : sensors) {
             std::cout << sensor << '\n';
         }
 
