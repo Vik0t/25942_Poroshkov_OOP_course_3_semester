@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <limits>
+#include <utility>
 #include <gtest/gtest.h>
 #include <class.hpp>
 
@@ -56,9 +57,17 @@ TEST_F(TemperatureTrackerFixture, MoveAssignment) {
 }
 
 TEST_F(TemperatureTrackerFixture, MoveConstructor) {
+    const int countBefore = TemperatureTracker::getObjectCount();
     TemperatureTracker destination(std::move(source));
 
     EXPECT_DOUBLE_EQ(destination.getCurrentTemperature(), 25);
+    EXPECT_EQ(destination.getFactoryId(), "FACTORY1");
+    EXPECT_EQ(destination.getId(), 1);
+    for (int i = 0; i < 10; ++i) {
+        EXPECT_DOUBLE_EQ(destination.getLastTemperature(i), history[i]);
+    }
+    EXPECT_EQ(TemperatureTracker::getObjectCount(), countBefore + 1);
+    EXPECT_THROW(source.getLastTemperature(0), std::logic_error);
 }
 TEST(TemperatureTrackerTest, Constructors) {
     double history[10] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
