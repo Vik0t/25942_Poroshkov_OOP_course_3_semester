@@ -5,7 +5,10 @@
 
 int main() {
     int a, b;
-    std::cin >> a >> b;
+    if (!(std::cin >> a >> b)) {
+        std::cerr << "Invalid input\n";
+        return 1;
+    }
     std::cout << add(a, b) << std::endl;
     std::cout << modified_add(a, b) << std::endl;
 }
