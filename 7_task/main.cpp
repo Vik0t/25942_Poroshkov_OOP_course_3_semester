@@ -50,7 +50,7 @@ int main() {
         std::cout << t3 << '\n';
         break;
     }
-    catch (const std::invalid_argument& error) {
+    catch (const InvalidTemperature& error) {
         std::cout << "Error: " << error.what() << '\n';
 
         std::cin.ignore(

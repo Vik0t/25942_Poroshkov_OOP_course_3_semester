@@ -48,17 +48,17 @@ TEST(TemperatureTrackerTest, Normalization) {
     const int count = TemperatureTracker<double>::getObjectCount();
 
     for (double invalid : {-500.0, 2000.0, nan, -infinity, infinity}) {
-        EXPECT_THROW(sensor.setCurrentTemperature(invalid), std::invalid_argument);
+        EXPECT_THROW(sensor.setCurrentTemperature(invalid), InvalidTemperature);
         EXPECT_DOUBLE_EQ(sensor.getCurrentTemperature(), 25.5);
         for (int i = 0; i < 10; ++i) {
             EXPECT_DOUBLE_EQ(sensor.getLastTemperature(i), history[i]);
         }
 
         EXPECT_THROW((TemperatureTracker<double>("BAD", 2, invalid, history)),
-                     std::invalid_argument);
+                     InvalidTemperature);
         history[5] = invalid;
         EXPECT_THROW((TemperatureTracker<double>("BAD", 2, 25.5, history)),
-                     std::invalid_argument);
+                     InvalidTemperature);
         history[5] = 15;
         EXPECT_EQ(TemperatureTracker<double>::getObjectCount(), count);
     }
@@ -165,8 +165,8 @@ TEST(TemperatureTrackerTest, SettersAndHistory) {
 
 TEST(TemperatureTrackerTest, InvalidHistoryIndex) {
     const TemperatureTracker<double> sensor;
-    EXPECT_THROW(sensor.getLastTemperature(-1), std::out_of_range);
-    EXPECT_THROW(sensor.getLastTemperature(10), std::out_of_range);
+    EXPECT_THROW(sensor.getLastTemperature(-1), InvalidHistoryIndex);
+    EXPECT_THROW(sensor.getLastTemperature(10), InvalidHistoryIndex);
 }
 
 TEST(TemperatureTrackerTest, PrintFunctions) {

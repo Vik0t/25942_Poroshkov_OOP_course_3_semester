@@ -5,6 +5,8 @@
 #include <cmath>
 #include <limits>
 
+#include "exceptions.hpp"
+
 template<typename T>
 class TemperatureTracker {
 	const std::string factoryId;
@@ -61,11 +63,11 @@ const std::string TemperatureTracker<T>::className = "TemperatureTracker";
 template<typename T>
 T TemperatureTracker<T>::normalizeTemperature(T value) {
     if (!std::isfinite(value)) {
-        throw std::invalid_argument("Temperature must be finite");
+        throw InvalidTemperature("Temperature must be finite");
     }
 
     if (value < -273 || value > 1000) {
-        throw std::invalid_argument(
+        throw InvalidTemperature(
             "Temperature must be between -273 and 1000"
         );
     }
@@ -97,7 +99,7 @@ T TemperatureTracker<T>::getCurrentTemperature() const {
 template<typename T>
 T TemperatureTracker<T>::getLastTemperature(int index) const {
 	if (index < 0 || index >= 10) {
-		throw std::out_of_range("Index must be between 0 and 9");
+		throw InvalidHistoryIndex("Index must be between 0 and 9");
 	}
 	return last_10_temperatures[index];
 }

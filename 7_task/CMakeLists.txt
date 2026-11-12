@@ -15,7 +15,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 
-add_library(class STATIC class.hpp class.cpp)
+add_library(class STATIC class.hpp class.cpp exceptions.hpp)
 add_executable(app main.cpp)
 target_include_directories(class PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(app PRIVATE class)
@@ -25,6 +25,14 @@ target_link_libraries(containers_demo PRIVATE class)
 
 add_executable(lifetime_demo main3.cpp)
 target_link_libraries(lifetime_demo PRIVATE class)
+
+add_library(temperature_tracker_non_template STATIC
+    non_template/class.hpp
+    non_template/class.cpp
+    exceptions.hpp
+)
+add_executable(non_template_demo non_template/main.cpp)
+target_link_libraries(non_template_demo PRIVATE temperature_tracker_non_template)
 
 include(GoogleTest)
 add_executable(unit_tests tests.cpp)
