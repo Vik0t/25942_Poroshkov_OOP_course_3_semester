@@ -1,0 +1,55 @@
+/** @class Thermometer thermometer.hpp
+ * @brief Abstract interface for a thermometer.
+ */
+
+/** @fn Thermometer::~Thermometer()
+ * @brief Allows destruction through a pointer to Thermometer.
+ */
+
+/** @fn void Thermometer::show_temperature() const
+ * @brief Displays the reading using the format of the concrete thermometer.
+ */
+
+/** @class MedicalThermometer thermometer.hpp
+ * @brief Medical thermometer with a valid range of 36 to 42 degrees Celsius.
+ */
+
+/** @fn MedicalThermometer::MedicalThermometer(double temperature)
+ * @brief Stores the initial reading. Throws std::invalid_argument outside the valid range.
+ */
+
+/** @fn void MedicalThermometer::show_temperature() const
+ * @brief Displays the medical thermometer reading.
+ */
+
+/** @fn double MedicalThermometer::getTemperature() const
+ * @brief Returns the validated reading in degrees Celsius.
+ */
+
+/** @class MedicalThermometerWithSignal thermometer.hpp
+ * @brief Medical thermometer that reports the configured signal tone.
+ */
+
+/** @fn MedicalThermometerWithSignal::MedicalThermometerWithSignal(double temperature, int tone)
+ * @brief Sets the initial reading and the signal tone in hertz.
+ */
+
+/** @fn void MedicalThermometerWithSignal::show_temperature() const
+ * @brief Displays the reading and the signal tone.
+ */
+
+/** @fn int MedicalThermometerWithSignal::getTone() const
+ * @brief Returns the signal tone in hertz.
+ */
+
+/** @class MedicalThermometerWithSignalAndDataTransfer thermometer.hpp
+ * @brief Medical thermometer with a signal and a configured data transfer protocol.
+ */
+
+/** @fn MedicalThermometerWithSignalAndDataTransfer::MedicalThermometerWithSignalAndDataTransfer( double temperature, int tone, const std::string& protocol )
+ * @brief Sets the initial reading, signal tone in hertz, and data transfer protocol.
+ */
+
+/** @fn void MedicalThermometerWithSignalAndDataTransfer::show_temperature() const
+ * @brief Displays the reading, the signal tone, and the data transfer protocol.
+ */
