@@ -1,11 +1,9 @@
-#include <algorithm>
 #include <clocale>
-#include <codecvt>
+#include <cwchar>
 #include <cwctype>
 #include <fstream>
 #include <iostream>
 #include <list>
-#include <locale>
 #include <map>
 #include <string>
 #include <utility>
@@ -28,20 +26,30 @@ int main(int argc, char** argv) {
     }
 
     std::setlocale(LC_CTYPE, "");
-    std::wstring_convert<std::codecvt_utf8<wchar_t>> utf8;
     std::map<std::string, int> counts;
     std::string line;
     int total = 0;
     while (std::getline(input, line)) {
-        std::wstring word;
-        for (wchar_t ch : utf8.from_bytes(line + " ")) {
+        std::string word;
+        std::mbstate_t state = {};
+        line += ' ';
+        std::size_t i = 0;
+        while (i < line.size()) {
+            wchar_t ch;
+            std::size_t n = std::mbrtowc(&ch, line.data() + i, line.size() - i, &state);
+            if (n == 0 || n > line.size() - i) {
+                state = {};
+                n = 1;
+                ch = ' ';
+            }
             if (std::iswalnum(ch)) {
-                word += ch;
+                word.append(line, i, n);
             } else if (!word.empty()) {
-                ++counts[utf8.to_bytes(word)];
+                ++counts[word];
                 ++total;
                 word.clear();
             }
+            i += n;
         }
     }
 
